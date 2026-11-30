@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Figures chinoises historiques. Aucune photo n'existe d'elles : on les dessine à l'encre.
 enum SageFigure: Sendable {
-    case confucius, laozi, mencius, xunzi, zhugeLiang
+    case confucius, laozi, mencius, xunzi, zhugeLiang, hanFei, sunzi
     /// Pas de personne : un rouleau calligraphié (texte ancien ou proverbe)
     case scroll(characters: String)
 
@@ -13,6 +13,8 @@ enum SageFigure: Sendable {
         case .mencius: return "孟子"
         case .xunzi: return "荀子"
         case .zhugeLiang: return "诸葛亮"
+        case .hanFei: return "韩非子"
+        case .sunzi: return "孙子"
         case .scroll(let characters): return characters
         }
     }
@@ -81,6 +83,66 @@ enum ChineseQuotes {
                      french: "« Tant que la montagne reste verte, on ne manquera jamais de bois. »",
                      chinese: "留得青山在，不怕没柴烧",
                      source: "Recueilli par Ling Mengchu, XVIIᵉ siècle"),
+        ChineseQuote(id: 14, author: "Proverbe chinois", figure: .scroll(characters: "抽丝"),
+                     french: "« La maladie arrive comme une montagne qui s'écroule, elle s'en va comme un fil de soie qu'on dévide. »",
+                     chinese: "病来如山倒，病去如抽丝",
+                     source: "Proverbe traditionnel"),
+        ChineseQuote(id: 15, author: "Dicton de la médecine chinoise", figure: .scroll(characters: "七分养"),
+                     french: "« Trois parts de soins, sept parts de repos. »",
+                     chinese: "三分治，七分养",
+                     source: "Dicton traditionnel"),
+        ChineseQuote(id: 16, author: "Proverbe chinois", figure: .scroll(characters: "磨刀"),
+                     french: "« Aiguiser la hache ne fait pas perdre de temps pour couper le bois. »",
+                     chinese: "磨刀不误砍柴工",
+                     source: "Proverbe traditionnel"),
+        ChineseQuote(id: 17, author: "Proverbe chinois", figure: .scroll(characters: "退一步"),
+                     french: "« Recule d'un pas : la mer s'élargit et le ciel s'ouvre. »",
+                     chinese: "退一步海阔天空",
+                     source: "Proverbe traditionnel"),
+        ChineseQuote(id: 18, author: "Proverbe chinois", figure: .scroll(characters: "冰冻三尺"),
+                     french: "« Trois pieds de glace ne se forment pas en un seul jour de froid. »",
+                     chinese: "冰冻三尺，非一日之寒",
+                     source: "Proverbe traditionnel"),
+        ChineseQuote(id: 19, author: "Han Feizi", figure: .hanFei,
+                     french: "« Une digue de mille toises s'effondre à cause d'un trou de fourmis. »",
+                     chinese: "千丈之堤，以蝼蚁之穴溃",
+                     source: "Han Feizi, chapitre « Yu Lao », IIIᵉ siècle av. J.-C."),
+        ChineseQuote(id: 20, author: "Han Feizi", figure: .hanFei,
+                     french: "Le médecin Bian Que prévint le duc Huan : « Vous avez un petit mal ; sans soins, il va s'aggraver. » Le duc ne l'écouta pas, trois fois de suite… et le regretta amèrement.",
+                     chinese: "扁鹊见蔡桓公",
+                     source: "Han Feizi, chapitre « Yu Lao »"),
+        ChineseQuote(id: 21, author: "Confucius", figure: .confucius,
+                     french: "« Qui ne sait pas patienter dans les petites choses compromet les grands projets. »",
+                     chinese: "小不忍则乱大谋",
+                     source: "Entretiens, livre XV, 27"),
+        ChineseQuote(id: 22, author: "Yi Jing", figure: .scroll(characters: "待时"),
+                     french: "« Le sage garde ses outils sur lui et attend le bon moment pour agir. »",
+                     chinese: "君子藏器于身，待时而动",
+                     source: "Yi Jing, Grand commentaire (Xici), partie II"),
+        ChineseQuote(id: 23, author: "Laozi", figure: .laozi,
+                     french: "« Le calme est le maître de l'agitation. »",
+                     chinese: "静为躁君",
+                     source: "Dao De Jing, chapitre 26"),
+        ChineseQuote(id: 24, author: "Laozi", figure: .laozi,
+                     french: "« Le souple et le faible l'emportent sur le dur et le fort. »",
+                     chinese: "柔弱胜刚强",
+                     source: "Dao De Jing, chapitre 36"),
+        ChineseQuote(id: 25, author: "Sunzi", figure: .sunzi,
+                     french: "« Les bons guerriers se rendaient d'abord invincibles, puis attendaient que l'ennemi devienne vulnérable. »",
+                     chinese: "先为不可胜，以待敌之可胜",
+                     source: "L'Art de la guerre, chapitre 4"),
+        ChineseQuote(id: 26, author: "Livre des Han postérieurs", figure: .scroll(characters: "桑榆"),
+                     french: "« Ce qu'on perd au soleil levant, on le regagne au soleil couchant. »",
+                     chinese: "失之东隅，收之桑榆",
+                     source: "Hou Hanshu, biographie de Feng Yi, Vᵉ siècle"),
+        ChineseQuote(id: 27, author: "Proverbe chinois", figure: .scroll(characters: "来日方长"),
+                     french: "« Les jours à venir sont nombreux. »",
+                     chinese: "来日方长",
+                     source: "Proverbe traditionnel"),
+        ChineseQuote(id: 28, author: "Proverbe chinois", figure: .scroll(characters: "好事多磨"),
+                     french: "« Les belles choses passent par bien des épreuves. »",
+                     chinese: "好事多磨",
+                     source: "Proverbe traditionnel"),
     ]
 
     /// Une citation au hasard, différente de la précédente.
@@ -134,6 +196,8 @@ struct InkPortrait: View {
         case .mencius: return Style(beardLength: 0.22, whiteBeard: false, hat: .crown)
         case .xunzi: return Style(beardLength: 0.18, whiteBeard: false, hat: .cap)
         case .zhugeLiang: return Style(beardLength: 0.10, whiteBeard: false, hat: .scarf)
+        case .hanFei: return Style(beardLength: 0.12, whiteBeard: false, hat: .cap)
+        case .sunzi: return Style(beardLength: 0.28, whiteBeard: false, hat: .crown)
         case .scroll: return Style(beardLength: 0, whiteBeard: false, hat: .bald)
         }
     }
@@ -320,8 +384,8 @@ struct PortraitGallery: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
-                ForEach(Array([SageFigure.confucius, .laozi, .mencius, .xunzi, .zhugeLiang,
-                               .scroll(characters: "伤筋动骨")].enumerated()), id: \.offset) { _, figure in
+                ForEach(Array([SageFigure.confucius, .laozi, .mencius, .xunzi, .zhugeLiang, .hanFei, .sunzi,
+                               .scroll(characters: "七分养")].enumerated()), id: \.offset) { _, figure in
                     InkPortrait(figure: figure)
                         .background(ricePaper, in: RoundedRectangle(cornerRadius: 12))
                 }
