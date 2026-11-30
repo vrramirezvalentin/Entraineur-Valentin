@@ -8,7 +8,7 @@ import Observation
 /// Enregistre la course : GPS (y compris écran verrouillé), distance, dénivelé (baromètre),
 /// pas, temps intermédiaires et annonces vocales.
 @Observable
-final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizerDelegate {
+final class RunTracker: NSObject, CLLocationManagerDelegate {
     enum State { case idle, running, paused }
 
     private(set) var state: State = .idle
@@ -32,7 +32,6 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
     private(set) var startDate: Date? = nil
 
     private let manager = CLLocationManager()
-    private let speech = AVSpeechSynthesizer()
     private let pedometer = CMPedometer()
     private let altimeter = CMAltimeter()
     private let ioQueue = DispatchQueue(label: "run-checkpoint", qos: .utility)
@@ -70,7 +69,6 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
         manager.activityType = .fitness
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = kCLDistanceFilterNone
-        speech.delegate = self
         authorization = manager.authorizationStatus
         isReducedAccuracy = isAuthorized && manager.accuracyAuthorization == .reducedAccuracy
     }
@@ -123,7 +121,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
         manager.startUpdatingLocation()
         startPedometer(from: now)
         startAltimeter()
-        announce("C'est parti !")
+        announce(.start)
     }
 
     func pause() {
@@ -147,7 +145,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
             self.stepsBeforeSegment = total
         }
         saveCheckpoint()
-        announce("Pause")
+        announce(.pause)
     }
 
     func resume() {
@@ -158,7 +156,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
         state = .running
         startPedometer(from: now)
         startAltimeter()
-        announce("Reprise")
+        announce(.resume)
     }
 
     /// Enregistre la course. Renvoie nil si elle est trop courte.
@@ -182,7 +180,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
         try? context.save()
         refineSteps(of: run, intervals: intervals, in: context)
 
-        announce("Course terminée. \(Fmt.km(distance, decimals: 1)) kilomètres en \(Fmt.spokenDuration(accumulatedMoving)).")
+        announce(.finish(distance: distance, total: accumulatedMoving))
         return run
     }
 
@@ -365,7 +363,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
             lastSplitElevation = elevationGain
 
             let k = split.index
-            announce("\(k) kilomètre\(k > 1 ? "s" : ""). Temps \(Fmt.spokenDuration(moving)). Dernier kilomètre en \(Fmt.spokenDuration(split.duration)).")
+            announce(.kilometer(index: k, total: moving, split: split.duration))
         }
     }
 
@@ -571,30 +569,9 @@ final class RunTracker: NSObject, CLLocationManagerDelegate, AVSpeechSynthesizer
 
     // MARK: - Voix
 
-    private func announce(_ text: String) {
-        guard UserDefaults.standard.bool(forKey: "voice") else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .voicePrompt,
-                                 options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
-        try? session.setActive(true)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "fr-FR")
-        speech.speak(utterance)
-    }
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        releaseAudioIfIdle(synthesizer)
-    }
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        releaseAudioIfIdle(synthesizer)
-    }
-
-    private func releaseAudioIfIdle(_ synthesizer: AVSpeechSynthesizer) {
-        if !synthesizer.isSpeaking {
-            // Rend le volume à la musique
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        }
+    /// Voix de Valentin si le mode est activé et ses enregistrements installés, sinon voix de l'iPhone.
+    private func announce(_ announcement: Announcement) {
+        VoiceAnnouncer.shared.announce(announcement)
     }
 }
 

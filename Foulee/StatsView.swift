@@ -28,12 +28,19 @@ struct StatsView: View {
         NavigationStack {
             Group {
                 if runs.isEmpty {
-                    ContentUnavailableView("Pas encore de stats",
-                                           systemImage: "chart.bar",
-                                           description: Text("Enregistre ta première course pour voir tes progrès."))
+                    ContentUnavailableView {
+                        Label("Pas encore de stats", systemImage: "chart.bar")
+                    } description: {
+                        Text("Enregistre ta première course pour voir tes progrès.")
+                    } actions: {
+                        AskValentinButton(runs: runs)
+                            .frame(maxWidth: 320)
+                    }
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 28) {
+                            AskValentinButton(runs: runs)
+
                             Picker("Période", selection: $period) {
                                 ForEach(Period.allCases) { Text($0.rawValue).tag($0) }
                             }
@@ -48,6 +55,9 @@ struct StatsView: View {
                 }
             }
             .navigationTitle("Statistiques")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
+            }
         }
     }
 

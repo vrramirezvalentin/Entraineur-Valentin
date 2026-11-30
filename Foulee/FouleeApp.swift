@@ -13,7 +13,7 @@ struct FouleeApp: App {
     private let container: ModelContainer
 
     init() {
-        UserDefaults.standard.register(defaults: ["voice": true])
+        UserDefaults.standard.register(defaults: ["voice": true, "valentinMode": true, "kneeHealed": false])
         do {
             container = try ModelContainer(for: Run.self, DaySummary.self)
         } catch {
@@ -59,6 +59,11 @@ struct ContentView: View {
     @State private var demoRun: Run?
     @State private var demoFlyover: DemoFlyover?
     @State private var showRecovered = false
+    /// Écran « interdit de courir » : affiché dès l'ouverture tant que le genou n'est pas guéri
+    @State private var showLock = ContentView.lockAtLaunch
+    @State private var lockStartsWithQuote = ContentView.quoteAtLaunch
+    @State private var backgroundSince: Date?
+    @AppStorage("kneeHealed") private var kneeHealed = false
     @Environment(\.modelContext) private var context
     @Environment(RunTracker.self) private var tracker
     @Environment(ActivityStore.self) private var activity
@@ -85,6 +90,19 @@ struct ContentView: View {
                 .tabItem { Label("Général", systemImage: "heart.fill") }
                 .tag(Tab.today)
         }
+        #if DEBUG
+        .overlay {
+            if DemoData.screen == "portraits" { PortraitGallery() }
+        }
+        #endif
+        .overlay {
+            if showLock {
+                KneeLockView(onIgnore: {
+                    withAnimation(.easeInOut(duration: 0.35)) { showLock = false }
+                }, startWithQuote: lockStartsWithQuote)
+                .transition(.opacity)
+            }
+        }
         .fullScreenCover(item: $demoFlyover) { item in
             FlyoverView(run: item.run, start: item.start)
         }
@@ -104,11 +122,40 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                // Retour dans l'appli après plus de 30 minutes : c'est une nouvelle « ouverture »
+                if let since = backgroundSince, Date().timeIntervalSince(since) > 30 * 60,
+                   !kneeHealed, tracker.state == .idle, ContentView.lockAllowedInTests {
+                    lockStartsWithQuote = false
+                    showLock = true
+                }
+                backgroundSince = nil
                 Task { await activity.refresh(in: context) }
             } else if phase == .background {
+                backgroundSince = Date()
                 activity.stopLive()
             }
         }
+    }
+
+    private static var lockAtLaunch: Bool {
+        !UserDefaults.standard.bool(forKey: "kneeHealed") && lockAllowedInTests
+    }
+
+    /// Captures du simulateur : l'écran du genou n'apparaît que lorsqu'on le demande.
+    private static var lockAllowedInTests: Bool {
+        #if DEBUG
+        let screen = DemoData.screen
+        if !screen.isEmpty { return screen == "lock" || screen == "quote" }
+        #endif
+        return true
+    }
+
+    private static var quoteAtLaunch: Bool {
+        #if DEBUG
+        return DemoData.screen == "quote"
+        #else
+        return false
+        #endif
     }
 
     /// Mode démo pour les captures dans le simulateur (builds Debug uniquement).
@@ -132,8 +179,10 @@ struct ContentView: View {
         case "detail":
             demoRun = latest
             tab = .history
-        case "stats":
+        case "stats", "avis":
             tab = .stats
+        case "settings":
+            tab = .today
         case "flyover":
             demoFlyover = latest.map { DemoFlyover(run: $0, start: .play) }
         case "flyoverStill":

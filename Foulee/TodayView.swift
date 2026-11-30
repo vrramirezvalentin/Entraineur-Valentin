@@ -49,6 +49,9 @@ struct TodayView: View {
             #endif
             }
             .navigationTitle("Général")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
+            }
             .refreshable { await activity.refresh(in: context) }
         }
         .task { await activity.refresh(in: context) }

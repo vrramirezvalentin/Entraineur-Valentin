@@ -49,6 +49,17 @@ launch history; sleep 6;  shot 4-historique
 launch detail;  sleep 10; shot 5-detail
 launch stats;   sleep 6;  shot 6-stats
 
+# --- Valentin : écran du genou, citations, avis, réglages ---------------------
+launch lock;      sleep 6; shot v1-genou
+launch quote;     sleep 5; shot v2-citation
+launch quote;     sleep 5; shot v3-citation
+launch quote;     sleep 5; shot v4-citation
+launch avis -avis sourire; sleep 6; shot v5-avis-sourire
+launch avis -avis neutre;  sleep 6; shot v6-avis-neutre
+launch avis -avis triste;  sleep 6; shot v7-avis-triste
+launch settings;  sleep 6; shot v8-reglages
+launch portraits; sleep 5; shot v9-portraits
+
 # --- Survol 3D en direct -----------------------------------------------------
 launch flyover
 sleep 9;  shot 7-survol-direct
@@ -162,6 +173,8 @@ if [ -n "$SMALL" ]; then
   launch running; sleep 40; shot p1-petit-course
   xcrun simctl location "$UDID" clear || true
   launch detail;  sleep 8;  shot p2-petit-detail
+  launch lock;    sleep 6;  shot p9-petit-genou
+  launch quote;   sleep 5;  shot p10-petit-citation
   launch today;   sleep 6;  shot p0-petit-aujourdhui
   launch stats;   sleep 5;  shot p3-petit-stats
   launch flyover; sleep 12; shot p4-petit-survol

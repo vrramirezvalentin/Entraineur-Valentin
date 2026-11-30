@@ -19,6 +19,16 @@ Appli iPhone de course à pied. Tout reste sur ton téléphone : pas de compte, 
 - **Stats** : totaux semaine / mois / année / tout, graphique des 12 dernières semaines, records personnels
 - **Export GPX** (bouton partager dans le détail) si tu veux importer une course ailleurs
 
+## Touche perso de Valentin
+
+- **Écran « STOP ! »** à chaque ouverture tant que le genou n'est pas guéri : la tête de Valentin fâchée (sourcils au crayon), un index qui fait « non non non », et deux boutons :
+  - « Je suis sage… » : une citation chinoise historique au hasard (13 au choix, avec un portrait dessiné à l'encre), puis l'appli se ferme
+  - « Tant pis, je ne t'écoute pas, gngngn » : on entre quand même
+- **Demander l'avis de Valentin** (onglet Stats) : sourire, neutre ou larme selon les 7 derniers jours comparés aux 4 semaines d'avant
+- **Réglages** (roue dentée en haut à droite de Stats et Général) : Mode Valentin, annonces vocales, « Mon genou est guéri »
+
+Les photos et la voix de Valentin ne sont **pas** dans ce dépôt : elles sont ajoutées directement dans l'appli avant l'installation (dossiers `Valentin/` et `Voix/` du bundle). Sans elles, l'appli affiche un visage dessiné et parle avec la voix de l'iPhone.
+
 ## Installer sur ton iPhone
 
 Il faut un Mac avec **Xcode 16 ou plus récent** (gratuit sur l'App Store) et iOS 17+ sur l'iPhone.
@@ -53,6 +63,12 @@ Il faut un Mac avec **Xcode 16 ou plus récent** (gratuit sur l'App Store) et iO
 | `StatsView.swift` | Statistiques et records |
 | `TodayView.swift` | Page « Général » |
 | `Activity.swift` | Podomètre, temps en mouvement, archive des journées |
+| `KneeLockView.swift` | Écran « STOP ! » et citation |
+| `ChineseQuotes.swift` | Citations chinoises et portraits à l'encre |
+| `ValentinFace.swift` | Tête de Valentin (photo ou dessin), crayon, larme, index |
+| `ValentinOpinion.swift` | L'avis de Valentin |
+| `SettingsView.swift` | Réglages |
+| `VoiceAnnouncer.swift` | Annonces vocales (voix de Valentin ou de l'iPhone) |
 | `FlyoverView.swift` | Écran du survol 3D |
 | `FlyoverEngine.swift` | Trajectoire de la caméra et déroulé du survol |
 | `FlyoverMap.swift` | Carte 3D (tracé, point, caméra) |
