@@ -175,11 +175,18 @@ struct InkPortrait: View {
                     drawSage(context: &context, size: size)
                 }
             }
-            Seal(text: figure.chineseName.count > 3 ? "" : figure.chineseName)
-                .opacity(figure.chineseName.count > 3 ? 0 : 1)
-                .padding(6)
+            if !isScroll {
+                Seal(text: figure.chineseName)
+                    .padding(6)
+            }
         }
         .aspectRatio(1, contentMode: .fit)
+    }
+
+    /// Le rouleau porte déjà ses caractères : pas de sceau en plus.
+    private var isScroll: Bool {
+        if case .scroll = figure { return true }
+        return false
     }
 
     private struct Style {
